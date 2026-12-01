@@ -5,11 +5,11 @@ body {
     font-family: "Noto Serif TC", Georgia, serif;
     color: #f5efe6;
     background:
-        linear-gradient(rgba(25, 18, 12, 0.6), rgba(25, 18, 12, 0.85)),
+        linear-gradient(rgba(243, 243, 243, 0.6), rgba(246, 246, 246, 0.85)),
         url("../images/f1.jpg") center / cover no-repeat fixed;
 }
 
-::selection { background: #ffdd00; color: #1e1610; }
+::selection { background: #ffffff; color: #f95b00; }
 
 section {
     width: 90vw;
@@ -17,18 +17,18 @@ section {
     margin: 40px auto;
     padding: 30px;
     box-sizing: border-box;
-    border: 2px solid rgba(212, 188, 55, 0.6);
+    border: 2px solid rgba(0, 161, 27, 0.6);
     border-radius: 20px;
-    background: rgba(25, 18, 12, 0.35);
+    background: rgba(255, 255, 255, 0.35);
     backdrop-filter: blur(6px);
 }
 
 h1 {
     text-align: center;
-    color: #d4bf37;
+    color: #ff6200;
     letter-spacing: 8px;
     font-size: clamp(2rem, 5vw, 4rem);
-    text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.7);
+    text-shadow: 3px 3px 10px rgb(243, 255, 73);
     margin: 10px 0 20px;
 }
 
@@ -41,13 +41,13 @@ h1 {
     font-size: 1rem;
     letter-spacing: 2px;
     color: #f5efe6;
-    border: 1px solid #d4cf37;
+    border: 1px solid #c64103;
     border-radius: 999px;
     background: rgba(212, 55, 149, 0.25);
     cursor: pointer;
     transition: 0.3s;
 }
-.upload-btn:hover { background: rgba(207, 212, 55, 0.55); transform: translateY(-2px); }
+.upload-btn:hover { background: rgba(222, 74, 0, 0.55); transform: translateY(-2px); }
 
 /* ---------- 瀑布流（Pinterest 排版） ---------- */
 .gallery {
@@ -60,19 +60,19 @@ article {
     margin: 0 0 20px;
     overflow: hidden;
     padding: 14px;
-    border: 1px solid rgba(212, 212, 55, 0.6);
+    border: 1px solid rgba(205, 72, 0, 0.6);
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.12);
     transition: 0.4s;
 }
 article:hover {
     transform: translateY(-6px);
-    border-color: #b5d437;
+    border-color: #fadd05;
     background: rgba(255, 255, 255, 0.22);
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
 }
 
-a { display: block; text-decoration: none; color: white; }
+a { display: block; text-decoration: none; color: rgb(185, 46, 0); }
 
 article img {
     display: block;
@@ -84,20 +84,20 @@ article img {
 
 article p { margin: 0; overflow-wrap: anywhere; }
 .card-title { font-size: 1.05rem; font-weight: 700; line-height: 1.5; }
-.card-agent { font-size: 0.9rem; margin-top: 4px; color: #d4bf37; }
+.card-agent { font-size: 0.9rem; margin-top: 4px; color: #000000; }
 
 /* ---------- 上傳確認視窗 ---------- */
 dialog {
     width: min(92vw, 420px);
     padding: 24px;
-    border: 1px solid #d4cf37;
+    border: 1px solid #c23400;
     border-radius: 16px;
     color: #f5efe6;
     background: #231a12;
     font-family: inherit;
 }
 dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-dialog h2 { margin: 0 0 14px; font-size: 1.3rem; color: #d4bf37; text-align: center; }
+dialog h2 { margin: 0 0 14px; font-size: 1.3rem; color: #c34003; text-align: center; }
 dialog img {
     display: block;
     max-width: 100%;
@@ -115,12 +115,12 @@ dialog input[type="text"] {
     font-size: 16px;         /* 16px 以上，iPhone 才不會自動放大畫面 */
     font-family: inherit;
     color: #f5efe6;
-    border: 1px solid rgba(212, 186, 55, 0.6);
+    border: 1px solid rgba(212, 115, 55, 0.6);
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.1);
     outline: none;
 }
-dialog input[type="text"]:focus { border-color: #d4c937; }
+dialog input[type="text"]:focus { border-color: #d46937; }
 dialog input::placeholder { color: rgba(245, 239, 230, 0.4); }
 
 .dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
@@ -133,7 +133,7 @@ dialog input::placeholder { color: rgba(245, 239, 230, 0.4); }
     cursor: pointer;
 }
 .btn-ghost { color: #f5efe6; background: transparent; border: 1px solid rgba(245, 239, 230, 0.4); }
-.btn-main { color: #1e1610; background: #d4bf37; border: 1px solid #d4bf37; font-weight: 700; }
+.btn-main { color: #1e1610; background: #d46e37; border: 1px solid #d47337; font-weight: 700; }
 .btn-main:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ---------- 手機：固定 2 欄，卡片更緊湊 ---------- */
