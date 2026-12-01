@@ -3,7 +3,7 @@
 
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet" type="text/css">
@@ -11,19 +11,18 @@
 </head>
 
 <body>
-<section>
+<header class="site-header">
     <h1>廣告刊登處</h1>
+    <!-- 只收 JPG/PNG/WebP、一次一張；選完檔案後才會跳出確認視窗，不會直接上傳 -->
+    <label class="upload-btn">
+        ＋ 上傳廣告
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+    </label>
+</header>
 
-    <div class="toolbar">
-        <!-- 只收 JPG/PNG/WebP、一次一張；選完檔案後才會跳出確認視窗，不會直接上傳 -->
-        <label class="upload-btn">
-            ＋ 上傳廣告
-            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
-        </label>
-    </div>
-
+<main>
     <div class="gallery" id="gallery"></div>
-</section>
+</main>
 
 <!-- 上傳確認視窗 -->
 <dialog id="confirmDialog">

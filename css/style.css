@@ -1,45 +1,60 @@
+:root {
+    --pad: clamp(14px, 4vw, 56px);   /* 左右留白：手機 14px 起、PC 最多 56px，不會貼邊 */
+    --gap: clamp(10px, 2vw, 20px);   /* 卡片間距 */
+}
+
+* { box-sizing: border-box; }
+
 body {
-    padding: 0;
     margin: 0;
     font-size: 1.2rem;
     font-family: "Noto Serif TC", Georgia, serif;
-    color: #f5efe6;
+    color: #000;
     background:
         linear-gradient(rgba(243, 243, 243, 0.6), rgba(246, 246, 246, 0.85)),
-        url("../images/f1.jpg") center / cover no-repeat fixed;
+        url("../images/11.jpg") center / cover no-repeat fixed;
+    background-color: #fffffe;
 }
 
 ::selection { background: #ffffff; color: #f95b00; }
 
-section {
-    width: 90vw;
-    min-height: 100vh;
-    margin: 40px auto;
-    padding: 30px;
-    box-sizing: border-box;
-    border: 2px solid rgba(0, 161, 27, 0.6);
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.35);
-    backdrop-filter: blur(6px);
+/* ---------- 固定在頂端的大標題區（透明漸層） ---------- */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 28px)
+             max(var(--pad), env(safe-area-inset-right))
+             44px
+             max(var(--pad), env(safe-area-inset-left));
+    text-align: center;
+    /* 上方偏白、往下漸漸變透明，圖片從底下滑進來時會自然淡入 */
+    background: linear-gradient(to bottom,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.88) 50%,
+        rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;      /* 漸層區不擋住底下圖片的點擊 */
 }
 
 h1 {
-    text-align: center;
+    margin: 0;
     color: #ff6200;
-    letter-spacing: 8px;
-    font-size: clamp(2rem, 5vw, 4rem);
+    letter-spacing: 6px;
+    padding-left: 6px;         /* 抵銷最後一個字的字距，視覺才會真正置中 */
+    font-size: clamp(2.6rem, 12vw, 5.5rem);
+    line-height: 1.1;
     text-shadow: 3px 3px 10px rgb(243, 255, 73);
-    margin: 10px 0 20px;
 }
 
-/* ---------- 上傳按鈕 ---------- */
-.toolbar { text-align: center; margin-bottom: 30px; }
-
 .upload-btn {
-    display: inline-block;
-    padding: 12px 36px;
-    font-size: 1rem;
-    letter-spacing: 2px;
+    pointer-events: auto;      /* 按鈕本身要能點 */
+    padding: 6px 20px;
+    font-size: 0.9rem;
+    white-space: nowrap;
     color: #a70800;
     border: 1px solid #c64103;
     border-radius: 999px;
@@ -47,29 +62,22 @@ h1 {
     cursor: pointer;
     transition: 0.3s;
 }
-.upload-btn:hover { background: rgba(222, 74, 0, 0.55); transform: translateY(-2px); }
+.upload-btn:hover { background: rgba(222, 74, 0, 0.55); }
 
-/* ---------- 瀑布流（Pinterest 排版） ---------- */
-.gallery {
-    column-width: 240px;     /* PC：依寬度自動 3~5 欄 */
-    column-gap: 20px;
+/* ---------- 瀑布流（Pinterest 排版，無外框） ---------- */
+main {
+    margin-top: -24px;
+    padding: 0
+             max(var(--pad), env(safe-area-inset-right))
+             calc(env(safe-area-inset-bottom, 0px) + 40px)
+             max(var(--pad), env(safe-area-inset-left));
 }
+
+.gallery { column-count: 2; column-gap: var(--gap); }
 
 article {
     break-inside: avoid;
-    margin: 0 0 20px;
-    overflow: hidden;
-    padding: 14px;
-    border: 1px solid rgba(205, 72, 0, 0.6);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.212);
-    transition: 0.4s;
-}
-article:hover {
-    transform: translateY(-6px);
-    border-color: #fadd05;
-    background: rgba(255, 255, 255, 0.22);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+    margin: 0 0 18px;
 }
 
 a { display: block; text-decoration: none; color: rgb(185, 46, 0); }
@@ -78,23 +86,28 @@ article img {
     display: block;
     width: 100%;
     height: auto;            /* 依原圖比例 */
-    margin-bottom: 10px;
-    border-radius: 10px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.06);   /* 圖片載入前的底色 */
 }
 
-article p { margin: 0; overflow-wrap: anywhere; }
-.card-title { font-size: 1.05rem; font-weight: 700; line-height: 1.5; }
-.card-agent { font-size: 0.9rem; margin-top: 4px; color: #000000; }
+article p { margin: 0; padding: 0 2px; overflow-wrap: anywhere; }
+.card-title { margin-top: 8px; font-size: 1.05rem; font-weight: 700; line-height: 1.4; }
+.card-agent { margin-top: 2px; font-size: 0.9rem; color: #000; }
+
+@media (hover: hover) {
+    article:hover .card-title { text-decoration: underline; }
+}
 
 /* ---------- 上傳確認視窗 ---------- */
 dialog {
     width: min(92vw, 420px);
     padding: 24px;
-    border: 1px solid #c23400;
+    border: 0;
     border-radius: 16px;
-    color: #000000;
+    color: #000;
     background: #fffffe;
     font-family: inherit;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 dialog::backdrop { background: rgba(98, 92, 92, 0.65); }
 dialog h2 { margin: 0 0 14px; font-size: 1.3rem; color: #c34003; text-align: center; }
@@ -109,12 +122,11 @@ dialog label { display: block; margin-bottom: 12px; font-size: 0.95rem; }
 dialog input[type="text"] {
     display: block;
     width: 100%;
-    box-sizing: border-box;
     margin-top: 6px;
     padding: 10px 14px;
     font-size: 16px;         /* 16px 以上，iPhone 才不會自動放大畫面 */
     font-family: inherit;
-    color: #000000;
+    color: #000;
     border: 1px solid rgba(212, 115, 55, 0.6);
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.1);
@@ -136,20 +148,11 @@ dialog input::placeholder { color: rgb(90, 86, 80); }
 .btn-main { color: #f4f4f4; background: #14b91c; border: 1px solid #d47337; font-weight: 700; }
 .btn-main:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* ---------- 手機：固定 2 欄，卡片更緊湊 ---------- */
-@media only screen and (max-width: 768px) {
-    section { width: 100%; margin: 0; padding: 12px; border-radius: 0; border-width: 0; }
-    h1 { letter-spacing: 4px; }
+/* ---------- RWD：手機 2 欄 → 平板 3 欄 → 桌機 4 欄 → 大螢幕 5 欄 ---------- */
+@media (min-width: 600px)  { .gallery { column-count: 3; } }
+@media (min-width: 960px)  { .gallery { column-count: 4; } }
+@media (min-width: 1400px) { .gallery { column-count: 5; } }
 
-    .gallery { column-count: 2; column-width: auto; column-gap: 10px; }
-
-    article { margin-bottom: 10px; padding: 8px; border-radius: 10px; }
-    article img { margin-bottom: 6px; border-radius: 8px; }
-    .card-title { font-size: 0.9rem; }
-    .card-agent { font-size: 0.8rem; }
-}
-
-/* 手機沒有 hover：不要位移 */
-@media (hover: none) {
-    article:hover { transform: none; box-shadow: none; }
+@media (max-width: 400px) {
+    h1 { letter-spacing: 3px; padding-left: 3px; }
 }
