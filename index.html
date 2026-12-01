@@ -58,30 +58,63 @@ let pendingFile = null;
 function addCard({ url, title, agent }, position = 'append') {
     const card = document.createElement('article');
 
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener';
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    thumb.tabIndex = 0;
+    thumb.setAttribute('role', 'button');
+    thumb.setAttribute('aria-expanded', 'false');
 
     const img = document.createElement('img');
     img.src = url;
     img.alt = title;
     img.loading = 'lazy';
-    link.append(img);
+
+    /* 文字層：平常隱藏，點圖片才出現在圖片上 */
+    const info = document.createElement('div');
+    info.className = 'info';
 
     const h = document.createElement('p');
     h.className = 'card-title';
     h.textContent = title;
-    link.append(h);
+    info.append(h);
 
     if (agent) {
         const a = document.createElement('p');
         a.className = 'card-agent';
         a.textContent = '房仲：' + agent;
-        link.append(a);
+        info.append(a);
     }
 
-    card.append(link);
+    const view = document.createElement('a');
+    view.className = 'view-link';
+    view.href = url;
+    view.target = '_blank';
+    view.rel = 'noopener';
+    view.textContent = '查看原圖';
+    view.addEventListener('click', e => e.stopPropagation());   // 點連結不要切換
+    info.append(view);
+
+    thumb.append(img, info);
+
+    /* 點一下顯示（圖片變暗），再點一下恢復；同時只會有一張打開 */
+    const toggle = () => {
+        const willShow = !thumb.classList.contains('show');
+        gallery.querySelectorAll('.thumb.show').forEach(t => {
+            t.classList.remove('show');
+            t.setAttribute('aria-expanded', 'false');
+        });
+        if (willShow) {
+            thumb.classList.add('show');
+            thumb.setAttribute('aria-expanded', 'true');
+        }
+    };
+    thumb.addEventListener('click', toggle);
+    thumb.addEventListener('keydown', e => {
+        if (e.target !== thumb) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+
+    card.append(thumb);
     gallery[position](card);
 }
 

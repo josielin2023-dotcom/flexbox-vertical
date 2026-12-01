@@ -80,22 +80,60 @@ article {
     margin: 0 0 18px;
 }
 
-a { display: block; text-decoration: none; color: rgb(185, 46, 0); }
+/* ---------- 卡片：點圖片 → 圖片變暗、文字浮現；再點一下恢復 ---------- */
+.thumb {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
 
-article img {
+.thumb img {
     display: block;
     width: 100%;
     height: auto;            /* 依原圖比例 */
-    border-radius: 12px;
     background: rgba(0, 0, 0, 0.06);   /* 圖片載入前的底色 */
+    transition: filter 0.3s;
 }
+.thumb.show img { filter: brightness(0.35); }
 
-article p { margin: 0; padding: 0 2px; overflow-wrap: anywhere; }
-.card-title { margin-top: 8px; font-size: 1.05rem; font-weight: 700; line-height: 1.4; }
-.card-agent { margin-top: 2px; font-size: 0.9rem; color: #000; }
+.info {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px;
+    overflow: hidden;
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+.thumb.show .info { opacity: 1; }
 
-@media (hover: hover) {
-    article:hover .card-title { text-decoration: underline; }
+.card-title { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.card-agent { margin: 0; font-size: 0.9rem; }
+
+.view-link {
+    margin-top: 8px;
+    padding: 4px 14px;
+    font-size: 0.8rem;
+    text-decoration: none;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 999px;
+}
+.thumb.show .view-link { pointer-events: auto; }   /* 文字出現後才能點 */
+
+@media (max-width: 599px) {
+    .card-title { font-size: 0.95rem; }
+    .card-agent { font-size: 0.8rem; }
 }
 
 /* ---------- 上傳確認視窗 ---------- */
