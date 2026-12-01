@@ -40,10 +40,10 @@ h1 {
     padding: 12px 36px;
     font-size: 1rem;
     letter-spacing: 2px;
-    color: #f5efe6;
+    color: #a70800;
     border: 1px solid #c64103;
     border-radius: 999px;
-    background: rgba(212, 55, 149, 0.25);
+    background: rgb(255, 204, 0);
     cursor: pointer;
     transition: 0.3s;
 }
