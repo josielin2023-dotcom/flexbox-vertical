@@ -6,13 +6,10 @@ body {
     color: #f5efe6;
     background:
         linear-gradient(rgba(25, 18, 12, 0.6), rgba(25, 18, 12, 0.85)),
-        url("../images/f1.jpg") center / cover no-repeat fixed;object-fit: cover;
+        url("../images/f1.jpg") center / cover no-repeat fixed;
 }
 
-::selection {
-    background: #ffdd00;
-    color: #1e1610;
-}
+::selection { background: #ffdd00; color: #1e1610; }
 
 section {
     width: 90vw;
@@ -36,28 +33,11 @@ h1 {
 }
 
 /* ---------- 上傳按鈕 ---------- */
-.toolbar {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-#titleInput {
-    padding: 10px 18px;
-    margin-right: 10px;
-    font-size: 1rem;
-    font-family: inherit;
-    color: #f5efe6;
-    border: 1px solid rgba(212, 186, 55, 0.6);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    outline: none;
-}
-#titleInput::placeholder { color: rgba(245, 239, 230, 0.5); }
-#titleInput:focus { border-color: #d4c937; }
+.toolbar { text-align: center; margin-bottom: 30px; }
 
 .upload-btn {
     display: inline-block;
-    padding: 10px 28px;
+    padding: 12px 36px;
     font-size: 1rem;
     letter-spacing: 2px;
     color: #f5efe6;
@@ -67,105 +47,109 @@ h1 {
     cursor: pointer;
     transition: 0.3s;
 }
+.upload-btn:hover { background: rgba(207, 212, 55, 0.55); transform: translateY(-2px); }
 
-.upload-btn:hover {
-    background: rgba(207, 212, 55, 0.55);
-    transform: translateY(-2px);
-}
-
-/* ---------- 照片牆：自動換行的網格 ---------- */
+/* ---------- 瀑布流（Pinterest 排版） ---------- */
 .gallery {
-    column-width: 200px;
+    column-width: 240px;     /* PC：依寬度自動 3~5 欄 */
     column-gap: 20px;
 }
 
-.gallery article {
-    display: block;
-    break-inside: avoid;
-    margin-bottom: 20px;
-}
-
-a {
-    text-decoration: none;
-    color: white;
-}
-
 article {
-    position: relative;
-    box-sizing: border-box;
+    break-inside: avoid;
+    margin: 0 0 20px;
     overflow: hidden;
-    padding: 20px;
-    line-height: 2rem;
+    padding: 14px;
     border: 1px solid rgba(212, 212, 55, 0.6);
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.12);
     transition: 0.4s;
 }
-
 article:hover {
-    transform: translateY(-10px);
+    transform: translateY(-6px);
     border-color: #b5d437;
     background: rgba(255, 255, 255, 0.22);
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
 }
 
-/* 卡片內容：圖片在上、文字在下，讓整張卡片撐滿高度 */
-article > a,
-.card-body {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-}
+a { display: block; text-decoration: none; color: white; }
 
 article img {
     display: block;
     width: 100%;
-    height: auto;            /* 依原圖比例，完整顯示 */
-    margin-bottom: 15px;
+    height: auto;            /* 依原圖比例 */
+    margin-bottom: 10px;
     border-radius: 10px;
 }
 
-article:hover img {
-    transform: scale(1.08);
-}
+article p { margin: 0; overflow-wrap: anywhere; }
+.card-title { font-size: 1.05rem; font-weight: 700; line-height: 1.5; }
+.card-agent { font-size: 0.9rem; margin-top: 4px; color: #d4bf37; }
 
-article p {
-    margin: 0;
-    flex: 1;                 /* 文字區把剩餘空間撐滿，卡片底部對齊 */
-    overflow-wrap: anywhere;
+/* ---------- 上傳確認視窗 ---------- */
+dialog {
+    width: min(92vw, 420px);
+    padding: 24px;
+    border: 1px solid #d4cf37;
+    border-radius: 16px;
+    color: #f5efe6;
+    background: #231a12;
+    font-family: inherit;
 }
+dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+dialog h2 { margin: 0 0 14px; font-size: 1.3rem; color: #d4bf37; text-align: center; }
+dialog img {
+    display: block;
+    max-width: 100%;
+    max-height: 40vh;
+    margin: 0 auto 16px;
+    border-radius: 10px;
+}
+dialog label { display: block; margin-bottom: 12px; font-size: 0.95rem; }
+dialog input[type="text"] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 6px;
+    padding: 10px 14px;
+    font-size: 16px;         /* 16px 以上，iPhone 才不會自動放大畫面 */
+    font-family: inherit;
+    color: #f5efe6;
+    border: 1px solid rgba(212, 186, 55, 0.6);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+}
+dialog input[type="text"]:focus { border-color: #d4c937; }
+dialog input::placeholder { color: rgba(245, 239, 230, 0.4); }
 
-/* 刪除按鈕（只有上傳的卡片有） */
-.delete-btn {
-    position: absolute;
-    top: 28px;
-    right: 28px;
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 50%;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.55);
+.dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
+.dialog-actions button {
+    flex: 1;
+    padding: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    border-radius: 999px;
     cursor: pointer;
-    opacity: 0;
-    transition: 0.3s;
 }
+.btn-ghost { color: #f5efe6; background: transparent; border: 1px solid rgba(245, 239, 230, 0.4); }
+.btn-main { color: #1e1610; background: #d4bf37; border: 1px solid #d4bf37; font-weight: 700; }
+.btn-main:disabled { opacity: 0.4; cursor: not-allowed; }
 
-article:hover .delete-btn {
-    opacity: 1;
-}
-
-.delete-btn:hover {
-    background: #b5d437;
-}
-
-/* 手機沒有 hover，所以讓刪除鈕一直顯示 */
-@media (hover: none) {
-    .delete-btn { opacity: 1; }
-}
-
+/* ---------- 手機：固定 2 欄，卡片更緊湊 ---------- */
 @media only screen and (max-width: 768px) {
-    section {
-        padding: 15px;
-    }
+    section { width: 100%; margin: 0; padding: 12px; border-radius: 0; border-width: 0; }
+    h1 { letter-spacing: 4px; }
+
+    .gallery { column-count: 2; column-width: auto; column-gap: 10px; }
+
+    article { margin-bottom: 10px; padding: 8px; border-radius: 10px; }
+    article img { margin-bottom: 6px; border-radius: 8px; }
+    .card-title { font-size: 0.9rem; }
+    .card-agent { font-size: 0.8rem; }
+}
+
+/* 手機沒有 hover：不要位移 */
+@media (hover: none) {
+    article:hover { transform: none; box-shadow: none; }
 }

@@ -14,54 +14,76 @@
 <section>
     <h1>廣告</h1>
 
-    <!-- 上傳按鈕 -->
     <div class="toolbar">
-    <input type="text" id="titleInput" maxlength="30" placeholder="輸入照片名稱（可留空）">
-    <label class="upload-btn">
-        ＋ 上傳照片
-        <input type="file" id="fileInput" accept="image/*" multiple hidden>
-    </label>
-</div>
+        <!-- 只收 JPG/PNG/WebP、一次一張；選完檔案後才會跳出確認視窗，不會直接上傳 -->
+        <label class="upload-btn">
+            ＋ 上傳廣告
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+        </label>
+    </div>
 
-    <!-- 照片牆：原本的卡片 + 上傳的卡片都放這裡 -->
-    <div class="gallery" id="gallery">
-    <article><a href="images/ff12.jpg" target="_blank"><img src="images/ff12.jpg" alt="範例圖片"><p>廣告一</p></a></article>
-</div>
+    <div class="gallery" id="gallery"></div>
 </section>
+
+<!-- 上傳確認視窗 -->
+<dialog id="confirmDialog">
+    <h2>確定要上傳嗎？</h2>
+    <img id="previewImg" alt="預覽">
+    <label>廣告大標題
+        <input type="text" id="titleInput" maxlength="30" placeholder="例如：信義區三房電梯美寓">
+    </label>
+    <label>負責房仲
+        <input type="text" id="agentInput" maxlength="30" placeholder="例如：王小明">
+    </label>
+    <div class="dialog-actions">
+        <button type="button" id="cancelBtn" class="btn-ghost">取消</button>
+        <button type="button" id="okBtn" class="btn-main" disabled>確定上傳</button>
+    </div>
+</dialog>
 
 <script>
 const gallery = document.getElementById('gallery');
 const fileInput = document.getElementById('fileInput');
+const dialog = document.getElementById('confirmDialog');
+const previewImg = document.getElementById('previewImg');
 const titleInput = document.getElementById('titleInput');
-const uploadLabel = document.querySelector('.upload-btn');
+const agentInput = document.getElementById('agentInput');
+const okBtn = document.getElementById('okBtn');
+const cancelBtn = document.getElementById('cancelBtn');
 
-/* 檔名 "1730000000000-夕陽.jpg" → 說明文字 "夕陽" */
-function captionFrom(pathname) {
-    return pathname
-        .replace(/^vertical\//, '')
-        .replace(/^\d+-/, '')
-        .replace(/\.[^.]+$/, '');
-}
+const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_MB = 20;
+let pendingFile = null;
 
-function addCard({ url, name }) {
+/* position: 'append' 放最後（載入舊資料）、'prepend' 放最前（新上傳） */
+function addCard({ url, title, agent }, position = 'append') {
     const card = document.createElement('article');
 
     const link = document.createElement('a');
     link.href = url;
-    link.target = '_blank';        // 開新分頁
+    link.target = '_blank';
     link.rel = 'noopener';
 
     const img = document.createElement('img');
     img.src = url;
-    img.alt = captionFrom(name);
+    img.alt = title;
     img.loading = 'lazy';
+    link.append(img);
 
-    const p = document.createElement('p');
-    p.textContent = captionFrom(name);
+    const h = document.createElement('p');
+    h.className = 'card-title';
+    h.textContent = title;
+    link.append(h);
 
-    link.append(img, p);
+    if (agent) {
+        const a = document.createElement('p');
+        a.className = 'card-agent';
+        a.textContent = '房仲：' + agent;
+        link.append(a);
+    }
+
     card.append(link);
-    gallery.append(card);
+    gallery[position](card);
 }
 
 /* 上傳前先縮圖：長邊最多 1600px，避開 Vercel 4.5MB 的請求上限 */
@@ -75,44 +97,86 @@ async function shrink(file, maxSide = 1600) {
     return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
 }
 
-fileInput.addEventListener('change', async (e) => {
-    const files = [...e.target.files].filter(f => f.type.startsWith('image/'));
-    if (!files.length) return;
+/* 1. 選好檔案 → 檢查 → 開啟確認視窗（此時還沒上傳） */
+fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
 
-    const typed = titleInput.value.trim();   // 在迴圈外讀一次
-    uploadLabel.classList.add('busy');
-
-    for (const file of files) {
-        try {
-            const blob = await shrink(file);
-            const base = typed || file.name.replace(/\.[^.]+$/, '');
-            const name = base + '.jpg';
-
-            const res = await fetch('/api/upload?filename=' + encodeURIComponent(name), {
-                method: 'POST',
-                headers: { 'Content-Type': 'image/jpeg' },
-                body: blob,
-            });
-            if (!res.ok) throw new Error((await res.json()).error || res.status);
-            addCard(await res.json());
-        } catch (err) {
-            alert('上傳失敗：' + file.name + '\n' + err.message);
-        }
+    if (!ALLOWED.includes(file.type)) {
+        alert('只能上傳 JPG、PNG 或 WebP 圖片');
+        fileInput.value = '';
+        return;
+    }
+    if (file.size > MAX_MB * 1024 * 1024) {
+        alert('圖片太大，請選擇 ' + MAX_MB + 'MB 以內的檔案');
+        fileInput.value = '';
+        return;
     }
 
-    uploadLabel.classList.remove('busy');
+    pendingFile = file;
+    previewImg.src = URL.createObjectURL(file);
     titleInput.value = '';
-    e.target.value = '';
+    agentInput.value = '';
+    okBtn.disabled = true;
+    dialog.showModal();
 });
 
-/* 載入所有人上傳過的照片 */
+/* 兩欄都填了才能按「確定上傳」 */
+function checkReady() {
+    okBtn.disabled = !(titleInput.value.trim() && agentInput.value.trim());
+}
+titleInput.addEventListener('input', checkReady);
+agentInput.addEventListener('input', checkReady);
+
+/* 2. 確定上傳 */
+okBtn.addEventListener('click', async () => {
+    if (!pendingFile) return;
+    okBtn.disabled = cancelBtn.disabled = true;
+    okBtn.textContent = '上傳中…';
+
+    try {
+        const blob = await shrink(pendingFile);
+        const qs = new URLSearchParams({
+            title: titleInput.value.trim(),
+            agent: agentInput.value.trim(),
+        });
+        const res = await fetch('/api/upload?' + qs, {
+            method: 'POST',
+            headers: { 'Content-Type': 'image/jpeg' },
+            body: blob,
+        });
+        if (!res.ok) throw new Error((await res.json()).error || res.status);
+        addCard(await res.json(), 'prepend');   // 新的放最上面
+        dialog.close();
+    } catch (err) {
+        alert('上傳失敗：' + err.message);
+        okBtn.disabled = false;
+    } finally {
+        cancelBtn.disabled = false;
+        okBtn.textContent = '確定上傳';
+    }
+});
+
+cancelBtn.addEventListener('click', () => dialog.close());
+
+/* 關閉視窗（取消、按 Esc、上傳完成）一律清掉暫存，避免殘留舊檔案 */
+dialog.addEventListener('close', () => {
+    URL.revokeObjectURL(previewImg.src);
+    previewImg.removeAttribute('src');
+    pendingFile = null;
+    fileInput.value = '';
+});
+
+/* 載入所有人上傳過的照片（API 已由新到舊排序） */
 (async () => {
     try {
         const res = await fetch('/api/photos');
-        (await res.json()).forEach(addCard);
+        (await res.json()).forEach(p => addCard(p, 'append'));
     } catch (err) {
         console.error('載入照片牆失敗', err);
     }
+    // 範例圖最舊，放最後
+    addCard({ url: 'images/ff12.jpg', title: '廣告一', agent: '' }, 'append');
 })();
 </script>
 </body>
