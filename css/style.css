@@ -62,7 +62,7 @@ article {
     padding: 14px;
     border: 1px solid rgba(205, 72, 0, 0.6);
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.212);
     transition: 0.4s;
 }
 article:hover {
@@ -92,11 +92,11 @@ dialog {
     padding: 24px;
     border: 1px solid #c23400;
     border-radius: 16px;
-    color: #f5efe6;
-    background: #231a12;
+    color: #000000;
+    background: #fffffe;
     font-family: inherit;
 }
-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+dialog::backdrop { background: rgba(98, 92, 92, 0.65); }
 dialog h2 { margin: 0 0 14px; font-size: 1.3rem; color: #c34003; text-align: center; }
 dialog img {
     display: block;
@@ -114,14 +114,14 @@ dialog input[type="text"] {
     padding: 10px 14px;
     font-size: 16px;         /* 16px 以上，iPhone 才不會自動放大畫面 */
     font-family: inherit;
-    color: #f5efe6;
+    color: #000000;
     border: 1px solid rgba(212, 115, 55, 0.6);
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.1);
     outline: none;
 }
 dialog input[type="text"]:focus { border-color: #d46937; }
-dialog input::placeholder { color: rgba(245, 239, 230, 0.4); }
+dialog input::placeholder { color: rgb(90, 86, 80); }
 
 .dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
 .dialog-actions button {
@@ -132,8 +132,8 @@ dialog input::placeholder { color: rgba(245, 239, 230, 0.4); }
     border-radius: 999px;
     cursor: pointer;
 }
-.btn-ghost { color: #f5efe6; background: transparent; border: 1px solid rgba(245, 239, 230, 0.4); }
-.btn-main { color: #1e1610; background: #d46e37; border: 1px solid #d47337; font-weight: 700; }
+.btn-ghost { color: #2e2d2b; background: transparent; border: 1px solid rgba(208, 59, 0, 0.4); }
+.btn-main { color: #f4f4f4; background: #14b91c; border: 1px solid #d47337; font-weight: 700; }
 .btn-main:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ---------- 手機：固定 2 欄，卡片更緊湊 ---------- */
